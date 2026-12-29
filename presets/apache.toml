@@ -1,0 +1,5 @@
+# Apache2 (Ubuntu / Debian)
+[logs]
+access_log = "/var/log/apache2/access.log"
+format = "apache_combined"
+max_bytes_per_scan = 500_000_000

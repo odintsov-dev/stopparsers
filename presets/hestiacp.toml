@@ -1,0 +1,5 @@
+# HestiaCP (nginx)
+[logs]
+access_log = "/var/log/nginx/domains/example.com.log"
+format = "combined"
+max_bytes_per_scan = 500_000_000

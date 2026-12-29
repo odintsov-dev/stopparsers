@@ -1,0 +1,90 @@
+# stopparsers configuration. Install to /etc/stopparsers/config.toml.
+# Secrets (bot token, AI key) live separately in /etc/stopparsers/secrets.env (mode 0600).
+# Every key is optional; the values shown are the defaults unless noted.
+
+site_name = "example.com"          # shown in reports and Telegram messages
+timezone = "Europe/Moscow"         # IANA name; used for report times and --from/--to (default "UTC")
+language = "ru"                    # "ru" or "en"
+
+[trigger]
+cpu_threshold_percent = 75.0       # total CPU load that counts as a spike
+duration_minutes = 15              # spike must last this long before log analysis starts
+recover_below_percent = 65.0       # the incident ends when CPU stays below this...
+recover_minutes = 5                # ...for this many minutes
+
+[logs]
+access_log = "/var/log/nginx/access.log"
+# FASTPANEL example: access_log = "/var/www/<user>/data/logs/example.com-frontend.access.log"
+# Preset name ("combined", "main", "apache_combined") or a literal nginx log_format string, e.g.
+# format = '$remote_addr - $remote_user [$time_iso8601] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent"'
+format = "combined"
+max_bytes_per_scan = 500_000_000   # stop reading after this many bytes; the report is marked incomplete
+
+[detector]
+# Query parameters (regex on the name) that mean "a catalog filter". Defaults cover WooCommerce
+# layered nav, price/rating filters, WOOF, YITH, JetSmartFilters, WPF.
+# filter_params = ['^filter_', '^query_type_', '^min_price$', '^max_price$', '^rating_filter$',
+#                  '^swoof$', '^yith_wcan$', '^jsf$', '^wpf_']
+# Regexes on the URL path for SEO-friendly filter URLs, e.g. ['/filter/', '/pa_[a-z0-9_-]+/']
+filter_paths = []
+# ignore_paths = ['^/wp-admin/', '^/wp-json/', '^/wp-login\.php', '^/wp-cron\.php',
+#                 '^/xmlrpc\.php', '/admin-ajax\.php', '^/(cart|checkout|my-account)/']
+# ignore_params = ['^wc-ajax$', '^rest_route$']
+methods = ["GET", "HEAD"]
+min_filter_requests = 3            # an IP needs at least this many filter requests in the window
+min_distinct_combos = 2            # ...across at least this many distinct filter combinations
+require_success = true             # ...and at least one 2xx answer
+
+[ban]
+duration_days = 7
+ports = [80, 443]
+max_per_batch = 5000
+
+[whitelist]
+# Never banned. Add your office, monitoring, payment gateways, CDN, etc.
+networks = [
+  # "203.0.113.0/24",
+  # "2001:db8::/32",
+]
+verify_search_bots = true          # verify Googlebot/YandexBot/Bingbot... by reverse+forward DNS
+
+[telegram]
+# Servers where api.telegram.org is blocked: point this at your own gateway / reverse proxy.
+api_base_url = "https://api.telegram.org"
+# Full method URL; change only if your gateway uses a different path layout.
+url_template = "{base}/bot{token}/{method}"
+http_proxy = ""                    # e.g. "http://127.0.0.1:3128"
+verify_tls = true
+timeout_seconds = 35
+decision_timeout_minutes = 30      # no answer within this time = no ban
+ip_page_size = 30
+
+[ai]
+# Optional short comment on the incident. Never decides on the ban. Any OpenAI-compatible API.
+enabled = false
+# OpenRouter:
+base_url = "https://openrouter.ai/api/v1"
+model = "openai/gpt-4o-mini"
+# polza.ai (check the current base URL in their docs):
+# base_url = "https://api.polza.ai/api/v1"
+# model = "openai/gpt-4o-mini"
+# Local Ollama:
+# base_url = "http://127.0.0.1:11434/v1"
+# model = "qwen2.5:7b"
+http_proxy = ""
+timeout_seconds = 20
+max_tokens = 300
+send_raw_ips = false               # false: IPs are anonymized before sending
+
+[ai.extra_headers]
+# OpenRouter attribution headers (optional):
+# "HTTP-Referer" = "https://example.com"
+# "X-Title" = "stopparsers"
+
+[asn]
+# Optional offline ASN database (ip2asn-combined.tsv[.gz] or CIDR CSV/TSV) for reports.
+db_path = ""
+
+[storage]
+path = "/var/lib/stopparsers/state.db"
+retention_days = 30

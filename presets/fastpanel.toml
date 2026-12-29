@@ -1,0 +1,8 @@
+# FASTPANEL (nginx frontend)
+# Note: verify that the service user can traverse /var/www/<user>/data/logs or /var/log/fastpanel2-sites/<user>.
+[logs]
+access_log = "/var/log/fastpanel2-sites/<user>/example.com-frontend.access.log"
+# Alternative path on some FASTPANEL setups:
+# access_log = "/var/www/<user>/data/logs/example.com-frontend.access.log"
+format = "combined"
+max_bytes_per_scan = 500_000_000

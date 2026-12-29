@@ -1,0 +1,5 @@
+# aaPanel / BT-Panel (nginx)
+[logs]
+access_log = "/www/wwwlogs/example.com.log"
+format = "combined"
+max_bytes_per_scan = 500_000_000

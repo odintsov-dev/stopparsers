@@ -1,0 +1,5 @@
+# ISPmanager (nginx frontend)
+[logs]
+access_log = "/var/www/httpd-logs/example.com.access.log"
+format = "combined"
+max_bytes_per_scan = 500_000_000
