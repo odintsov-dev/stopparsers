@@ -6,7 +6,6 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=stopparsers
-Group=adm
 ExecStart=/usr/local/bin/stopparsers run --config /etc/stopparsers/config.toml --secrets /etc/stopparsers/secrets.env
 Restart=on-failure
 RestartSec=10

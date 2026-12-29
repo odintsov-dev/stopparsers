@@ -7,7 +7,6 @@ Before=network.target
 [Service]
 Type=oneshot
 User=stopparsers
-Group=adm
 ExecStart=/usr/local/bin/stopparsers restore --config /etc/stopparsers/config.toml
 RemainAfterExit=yes
 
