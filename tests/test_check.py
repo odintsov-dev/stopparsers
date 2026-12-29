@@ -1,3 +1,4 @@
+import os
 import subprocess
 from pathlib import Path
 
@@ -19,6 +20,8 @@ def _write_cfg_and_secrets(tmp_path: Path, log_path: Path) -> tuple[Path, Path]:
         "TELEGRAM_BOT_TOKEN=123:test\nTELEGRAM_ADMIN_USER_ID=111\nTELEGRAM_CHAT_ID=222\n",
         encoding="utf-8",
     )
+    if os.name == "posix":
+        sec.chmod(0o600)
     return cfg, sec
 
 
